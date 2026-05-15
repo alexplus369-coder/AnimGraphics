@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infographic Motion Prompt Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET & ROOT ──────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:       #080c14;
+  --bg2:      #0e1420;
+  --bg3:      #141b27;
+  --bg4:      #1a2233;
+  --border:   rgba(255,255,255,0.07);
+  --border2:  rgba(255,255,255,0.13);
+  --cyan:     #00d4ff;
+  --cyan-dim: rgba(0,212,255,0.12);
+  --cyan-mid: rgba(0,212,255,0.25);
+  --red:      #e63946;
+  --red-dim:  rgba(230,57,70,0.12);
+  --green:    #52b788;
+  --text:     #e8edf5;
+  --text2:    #8b97b0;
+  --text3:    #4a556a;
+  --mono:     'DM Mono', monospace;
+  --sans:     'Inter', sans-serif;
+  --display:  'Syne', sans-serif;
+  --radius:   8px;
+  --radius-lg: 12px;
+  --glow-cyan: 0 0 20px rgba(0,212,255,0.15), 0 0 40px rgba(0,212,255,0.05);
+  --glow-red:  0 0 20px rgba(230,57,70,0.2);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── NOISE TEXTURE OVERLAY ─────────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+/* ─── GRID LINES BG ─────────────────────────────────── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── HEADER ────────────────────────────────────────── */
+header {
+  position: relative;
+  z-index: 10;
+  padding: 0 2rem;
+  border-bottom: 1px solid var(--border);
+  background: rgba(8,12,20,0.9);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  position: sticky;
+  top: 0;
+}
+.logo {
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.logo-icon {
+  width: 28px; height: 28px;
+  background: linear-gradient(135deg, var(--cyan), rgba(0,212,255,0.3));
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.logo span { color: var(--cyan); }
+.header-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  letter-spacing: .04em;
+  display: flex; align-items: center; gap: 6px;
+}
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse-dot 2s ease-in-out infinite; }
+@keyframes pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* ─── HERO ──────────────────────────────────────────── */
+.hero {
+  position: relative;
+  z-index: 5;
+  padding: 4rem 2rem 3rem;
+  text-align: center;
+  max-width: 800px;
+  margin: 0 auto;
+}
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .12em;
+  color: var(--cyan);
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+  opacity: 0.85;
+}
+.hero h1 {
+  font-family: var(--display);
+  font-size: clamp(28px, 5vw, 52px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 1rem;
+  background: linear-gradient(135deg, #ffffff 0%, rgba(255,255,255,0.7) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero h1 em {
+  font-style: normal;
+  background: linear-gradient(90deg, var(--cyan), #a78bfa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: 15px;
+  color: var(--text2);
+  max-width: 520px;
+  margin: 0 auto 2rem;
+  line-height: 1.7;
+}
+.hero-tags {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: center; margin-bottom: 0;
+}
+.hero-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border2);
+  color: var(--text3);
+  background: var(--bg2);
+}
+.hero-tag.hi { border-color: rgba(0,212,255,0.3); color: var(--cyan); background: var(--cyan-dim); }
+
+/* ─── MAIN LAYOUT ───────────────────────────────────── */
+main {
+  position: relative;
+  z-index: 5;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 1.5rem 4rem;
+}
+
+/* ─── TABS ──────────────────────────────────────────── */
+.tabs-wrapper {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 1.5rem;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs-wrapper::-webkit-scrollbar { display: none; }
+.tab-btn {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .03em;
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  border: none;
+  background: transparent;
+  color: var(--text3);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .2s;
+  display: flex; align-items: center; gap: 7px;
+}
+.tab-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+.tab-btn:hover { color: var(--text2); background: var(--bg3); }
+.tab-btn.active {
+  background: var(--bg4);
+  color: var(--cyan);
+  border: 1px solid rgba(0,212,255,0.2);
+  box-shadow: var(--glow-cyan);
+}
+.panel { display: none; animation: fadeUp .25s ease-out; }
+.panel.active { display: block; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+/* ─── SECTION LABEL ─────────────────────────────────── */
+.section-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  margin-top: 1.5rem;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-label::before { content: '//'; color: var(--cyan); opacity: .5; }
+.section-label:first-child { margin-top: 0; }
+
+/* ─── CARDS ─────────────────────────────────────────── */
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin-bottom: 1rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 1rem; }
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+  transition: border-color .2s;
+}
+.card:hover { border-color: var(--border2); }
+.card-title {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.dot-cyan  { background: var(--cyan); }
+.dot-red   { background: var(--red); }
+.dot-green { background: var(--green); }
+.dot-purple{ background: #a78bfa; }
+.dot-amber { background: #f59e0b; }
+.card ul { list-style: none; padding: 0; }
+.card li {
+  font-size: 12px;
+  color: var(--text2);
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; gap: 8px;
+  line-height: 1.5;
+}
+.card li:last-child { border-bottom: none; padding-bottom: 0; }
+.card li::before { content: '→'; color: var(--cyan); opacity: .5; font-family: var(--mono); font-size: 11px; flex-shrink: 0; margin-top: 1px; }
+
+/* ─── THEME HERO CARD ───────────────────────────────── */
+.theme-card {
+  background: var(--bg2);
+  border: 1px solid rgba(230,57,70,0.3);
+  border-left: 3px solid var(--red);
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+.theme-card .card-title { color: var(--text); font-size: 14px; }
+.theme-card p { font-size: 12px; color: var(--text2); line-height: 1.6; }
+.theme-card em { font-style: italic; color: var(--cyan); opacity: .85; }
+
+/* ─── FLOW STEPS ────────────────────────────────────── */
+.flow { display: flex; flex-direction: column; }
+.flow-step { display: flex; align-items: flex-start; gap: 12px; }
+.flow-left { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+.flow-num {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--cyan-dim); border: 1px solid rgba(0,212,255,0.3);
+  color: var(--cyan); font-size: 11px; font-family: var(--mono);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.flow-line { width: 1px; flex: 1; min-height: 20px; background: var(--border); margin: 3px 0; }
+.flow-content { padding-bottom: 16px; flex: 1; }
+.flow-title { font-family: var(--display); font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+.flow-text { font-size: 12px; color: var(--text2); line-height: 1.55; }
+
+/* ─── PROMPT BOX ────────────────────────────────────── */
+.prompt-box-wrap { position: relative; margin-bottom: 1rem; }
+.prompt-box {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.25rem 1rem;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.75;
+  color: var(--text2);
+  white-space: pre-wrap;
+  max-height: 500px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border2) transparent;
+}
+.prompt-box::-webkit-scrollbar { width: 4px; }
+.prompt-box::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+.comment { color: var(--text3); }
+.keyword { color: var(--cyan); }
+.value   { color: #a78bfa; }
+.string  { color: var(--green); }
+.heading-line { color: var(--text); font-weight: 500; }
+.copy-btn {
+  position: absolute;
+  top: 10px; right: 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .04em;
+  padding: 5px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border2);
+  background: var(--bg4);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .15s;
+  display: flex; align-items: center; gap: 5px;
+}
+.copy-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+.copy-btn.copied { border-color: var(--green); color: var(--green); }
+
+/* ─── SELECT ROW ────────────────────────────────────── */
+.select-row {
+  display: flex; align-items: center; gap: 12px;
+  flex-wrap: wrap; margin-bottom: 1.25rem;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: .75rem 1rem;
+}
+.select-row label {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  white-space: nowrap;
+}
+.select-row select {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border2);
+  background: var(--bg3);
+  color: var(--text);
+  cursor: pointer;
+  flex: 1;
+  min-width: 200px;
+  outline: none;
+}
+.select-row select:focus { border-color: var(--cyan); }
+
+/* ─── ANIM CARDS ────────────────────────────────────── */
+.anim-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: .85rem 1rem;
+  transition: all .2s;
+}
+.anim-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+.anim-name {
+  font-family: var(--display);
+  font-size: 12px; font-weight: 600;
+  color: var(--text); margin-bottom: 5px;
+}
+.anim-desc { font-size: 11px; color: var(--text2); line-height: 1.55; }
+.anim-tag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-top: 6px;
+  background: var(--cyan-dim);
+  color: var(--cyan);
+  border: 1px solid rgba(0,212,255,0.2);
+  letter-spacing: .03em;
+}
+
+/* ─── TIMING TABLE ──────────────────────────────────── */
+.timing-table { width: 100%; border-collapse: collapse; }
+.timing-table tr { border-bottom: 1px solid var(--border); }
+.timing-table tr:last-child { border-bottom: none; }
+.timing-table td { padding: 10px 8px; font-size: 12px; color: var(--text2); vertical-align: top; }
+.timing-table td:first-child {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--cyan);
+  white-space: nowrap;
+  width: 80px;
+}
+.timing-table td:nth-child(2) {
+  font-family: var(--display);
+  font-weight: 600;
+  color: var(--text);
+  font-size: 12px;
+  width: 130px;
+}
+.stagger-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.stagger-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: .85rem 1rem;
+}
+.stagger-card .card-title { font-size: 12px; margin-bottom: 6px; }
+.stagger-card ul { list-style: none; }
+.stagger-card li { font-size: 11px; color: var(--text2); padding: 3px 0; display: flex; gap: 6px; }
+.stagger-card li::before { content: '—'; color: var(--text3); flex-shrink: 0; }
+
+/* ─── TOOL CARD ─────────────────────────────────────── */
+.tool-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+  transition: border-color .2s;
+}
+.tool-card:hover { border-color: var(--border2); }
+.tool-card-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 10px;
+}
+.tool-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.tool-icon.js     { background: rgba(247,220,111,.12); }
+.tool-icon.ae     { background: rgba(167,139,250,.12); }
+.tool-icon.rive   { background: rgba(0,212,255,.1); }
+.tool-icon.css    { background: rgba(82,183,136,.12); }
+.tool-icon.py     { background: rgba(245,158,11,.12); }
+.tool-icon.ai     { background: rgba(230,57,70,.1); }
+.tool-title {
+  font-family: var(--display);
+  font-size: 13px; font-weight: 600; color: var(--text);
+}
+.tool-subtitle { font-size: 11px; color: var(--text3); }
+.tool-snippet {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: .75rem 1rem;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--text2);
+  white-space: pre-wrap;
+}
+
+/* ─── EASING ROW ────────────────────────────────────── */
+.easing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+@media (max-width: 600px) { .easing-grid { grid-template-columns: 1fr; } }
+
+/* ─── FOOTER ────────────────────────────────────────── */
+footer {
+  position: relative; z-index: 5;
+  border-top: 1px solid var(--border);
+  padding: 1.5rem 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 1rem;
+}
+.footer-left {
+  font-family: var(--mono);
+  font-size: 11px; color: var(--text3);
+  display: flex; align-items: center; gap: 12px;
+}
+.footer-right {
+  font-family: var(--mono);
+  font-size: 11px; color: var(--text3);
+}
+.footer-right a { color: var(--cyan); text-decoration: none; opacity: .7; }
+.footer-right a:hover { opacity: 1; }
+.divider { color: var(--border2); }
+
+/* ─── TOOLTIP ───────────────────────────────────────── */
+.tooltip-wrap { position: relative; display: inline-flex; }
+.tooltip {
+  position: absolute; bottom: calc(100% + 6px); left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg4); border: 1px solid var(--border2);
+  border-radius: var(--radius); padding: 4px 10px;
+  font-family: var(--mono); font-size: 10px; color: var(--text);
+  white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity .15s;
+}
+.tooltip-wrap:hover .tooltip { opacity: 1; }
+
+/* ─── SCROLLBAR ─────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ─── RESPONSIVE ────────────────────────────────────── */
+@media (max-width: 640px) {
+  header { padding: 0 1rem; }
+  .hero { padding: 2.5rem 1rem 2rem; }
+  main { padding: 0 1rem 3rem; }
+  footer { padding: 1rem; }
+  .header-badge span { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a class="logo" href="#">
+    <div class="logo-icon">⚡</div>
+    Motion<span>Prompt</span>
+  </a>
+  <div class="header-badge">
+    <span class="status-dot"></span>
+    <span>v1.0 · Infographic Animator</span>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <p class="hero-eyebrow">// prompt generator · motion graphics</p>
+  <h1>Animación de<br><em>Infografías</em></h1>
+  <p class="hero-sub">Genera prompts profesionales para animar infografías con motion graphics. Detección automática de tema principal, jerarquía visual y código de animación.</p>
+  <div class="hero-tags">
+    <span class="hero-tag hi">GSAP / TweenMax</span>
+    <span class="hero-tag hi">After Effects</span>
+    <span class="hero-tag hi">CSS Animations</span>
+    <span class="hero-tag">Lottie / Rive</span>
+    <span class="hero-tag">Manim Python</span>
+    <span class="hero-tag">IA Generativa</span>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main>
+
+  <!-- TABS -->
+  <div class="tabs-wrapper" role="tablist">
+    <button class="tab-btn active" onclick="showTab('analysis', this)" role="tab">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>
+      Análisis
+    </button>
+    <button class="tab-btn" onclick="showTab('master', this)" role="tab">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 7h6M5 10h4"/></svg>
+      Prompt maestro
+    </button>
+    <button class="tab-btn" onclick="showTab('animations', this)" role="tab">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8l3 3 7-7"/></svg>
+      Animaciones
+    </button>
+    <button class="tab-btn" onclick="showTab('timeline', this)" role="tab">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h12M2 5h12M2 11h8"/></svg>
+      Timeline
+    </button>
+    <button class="tab-btn" onclick="showTab('tools', this)" role="tab">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2l4 4-8 8-4-1 1-4 7-7z"/></svg>
+      Por herramienta
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- PANEL: ANÁLISIS                                 -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="panel-analysis" class="panel active">
+    <p class="section-label">Tema principal detectado</p>
+    <div class="theme-card">
+      <div class="card-title"><span class="dot dot-red"></span>Quantum Banking Security — Santander</div>
+      <p>Convergencia de computación cuántica, inteligencia artificial y criptografía post-cuántica aplicada a la banca digital. El hilo narrativo visual es: <em>amenaza cuántica → tecnología defensiva → sistema seguro.</em></p>
+    </div>
+
+    <p class="section-label">Temas secundarios por infografía</p>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title"><span class="dot dot-red"></span>Infografía 1 · Revolución Cuántica</div>
+        <ul>
+          <li>Inteligencia Predictiva (análisis, tendencias, pronósticos)</li>
+          <li>Procesamiento Cuántico (qubits, algoritmos, potencia)</li>
+          <li>Ahorros Seguros (protección de activos y transacciones)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot dot-cyan"></span>Infografía 2 · Banco Invisible</div>
+        <ul>
+          <li>IA de Inteligencia Crediticia y puntuación predictiva</li>
+          <li>Préstamos Automatizados y Justos (smart contracts)</li>
+          <li>Identidad Descentralizada (reducción de fraudes)</li>
+          <li>Ecosistema Financiero Integrado (DeFi)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot dot-green"></span>Infografía 3 · Criptografía Post-Cuántica</div>
+        <ul>
+          <li>Sistema de Seguridad Avanzado (bloqueo post-cuántico)</li>
+          <li>Interconexión Segura de Redes (QRL + Ethereum + DLT)</li>
+          <li>Inversión Estratégica Proactiva Santander</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot dot-purple"></span>Infografía 4 · Paradoja Cuántica</div>
+        <ul>
+          <li>La Amenaza: procesador cuántico destruye cifrado actual</li>
+          <li>El Escudo: cadena de bloques resistente post-cuántica</li>
+          <li>Contraste Dual (narrativa bifurcada oscuro/verde)</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="section-label">Patrón de animación recomendado</p>
+    <div class="card">
+      <div class="flow">
+        <div class="flow-step">
+          <div class="flow-left"><div class="flow-num">1</div><div class="flow-line"></div></div>
+          <div class="flow-content">
+            <div class="flow-title">Intro del tema principal</div>
+            <div class="flow-text">Título entra con efecto glitch/scramble cuántico → partículas o circuitos de fondo se construyen gradualmente desde el centro.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-left"><div class="flow-num">2</div><div class="flow-line"></div></div>
+          <div class="flow-content">
+            <div class="flow-title">Revelación de secciones</div>
+            <div class="flow-text">Cada bloque secundario aparece en secuencia con stagger: slide-in desde bordes + contador animado sincronizado con su gráfica.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-left"><div class="flow-num">3</div><div class="flow-line"></div></div>
+          <div class="flow-content">
+            <div class="flow-title">Animación de íconos SVG</div>
+            <div class="flow-text">Cerebros, chips, candados y escudos se animan individualmente con draw-stroke → fill → glow-pulse en loop.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-left"><div class="flow-num">4</div><div class="flow-line"></div></div>
+          <div class="flow-content">
+            <div class="flow-title">Datos y gráficas</div>
+            <div class="flow-text">Charts crecen desde la base con easing exponencial; líneas se dibujan en tiempo real con counter-up sincronizado.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-left"><div class="flow-num">5</div></div>
+          <div class="flow-content">
+            <div class="flow-title">Outro + logo</div>
+            <div class="flow-text">Logo Santander entra con slide + pulse suave (×2); todos los elementos entran en micro-loop idle (flotar, pulsar, rotar lento).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- PANEL: PROMPT MAESTRO                           -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="panel-master" class="panel">
+    <div class="select-row">
+      <label>// Seleccionar variante:</label>
+      <select id="promptSelect" onchange="switchPrompt()">
+        <option value="p1">Prompt universal — todas las infografías</option>
+        <option value="p2">Infografía 1 — La Revolución Cuántica</option>
+        <option value="p3">Infografía 2 — El Banco Invisible</option>
+        <option value="p4">Infografía 3 — Criptografía Post-Cuántica</option>
+        <option value="p5">Infografía 4 — La Paradoja Cuántica</option>
+      </select>
+    </div>
+
+    <!-- PROMPT 1: UNIVERSAL -->
+    <div id="prompt-p1" class="prompt-box-wrap">
+      <button class="copy-btn" onclick="copyPrompt(this)" aria-label="Copiar prompt">
+        <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 5V3.5A1.5 1.5 0 008.5 2h-5A1.5 1.5 0 002 3.5v5A1.5 1.5 0 003.5 10H5"/></svg>
+        Copiar
+      </button>
+      <div class="prompt-box"><span class="comment">// PROMPT MAESTRO — ANIMACIÓN DE INFOGRAFÍAS (UNIVERSAL)</span>
+
+<span class="heading-line">PASO 1 — DETECCIÓN DE TEMA</span>
+Identifica el tema principal encerrándolo en una sola frase de 5–10 palabras.
+Luego lista los temas secundarios (máx. 6) con su peso visual relativo:
+  [primario / secundario / terciario]
+
+<span class="heading-line">PASO 2 — JERARQUÍA DE ELEMENTOS</span>
+Clasifica cada elemento visual en niveles:
+  <span class="keyword">NIVEL 1</span> <span class="value">(0–1s)</span>:   Título principal + fondo/ambiente
+  <span class="keyword">NIVEL 2</span> <span class="value">(1–3s)</span>:   Ilustración central o elemento hero
+  <span class="keyword">NIVEL 3</span> <span class="value">(3–6s)</span>:   Secciones y bloques temáticos <span class="comment">(stagger 0.3s)</span>
+  <span class="keyword">NIVEL 4</span> <span class="value">(6–10s)</span>:  Datos, gráficas, íconos individuales
+  <span class="keyword">NIVEL 5</span> <span class="value">(10s+)</span>:   Elementos de soporte, fuentes, logo
+
+<span class="heading-line">PASO 3 — ESQUEMA DE ANIMACIÓN</span>
+Para cada elemento especifica:
+  → Tipo: [fade-in | slide-from-[dirección] | scale-up | draw-stroke |
+           count-up | blur-to-focus | glitch | morph | reveal-mask]
+  → Duración exacta en ms
+  → Easing: [ease-out-expo | ease-in-out-cubic | spring(stiff, damp) | linear]
+  → Retardo desde inicio de su nivel (en ms)
+  → Loop idle (si aplica): tipo y duración
+
+<span class="heading-line">PASO 4 — ESTILO DE MOTION</span>
+Aplica estos parámetros al tema detectado:
+  • Tema <span class="string">tecnológico/cuántico</span>  → draw-stroke en circuitos, glitch en texto, partículas flotantes
+  • Tema <span class="string">financiero/seguridad</span>  → movimientos precisos, spring, pulses en escudos/candados
+  • <span class="string">Gráficas y datos</span>          → grow-from-baseline con counter animado sincronizado
+  • <span class="string">Transiciones de sección</span>   → wipe horizontal o radial según paleta dominante
+
+<span class="heading-line">PASO 5 — CÓDIGO DE ANIMACIÓN</span>
+Genera código GSAP (TweenMax) o CSS @keyframes para los 3 elementos más importantes.
+Incluir:
+  → Timeline maestro con labels por sección
+  → Variables de easing reutilizables
+  → Función stagger automático para grupos de elementos
+
+<span class="heading-line">RESTRICCIONES:</span>
+  • Duración total: <span class="value">15–20 segundos</span>
+  • FPS objetivo: <span class="value">60fps</span>
+  • Sin transiciones abruptas sin easing
+  • Mantener paleta de color original de la infografía
+  • Cada sección secundaria: mínimo 1 animación diferenciadora
+  • Logo/marca: siempre al final con pulse suave</div>
+    </div>
+
+    <!-- PROMPT 2: REVOLUCIÓN CUÁNTICA -->
+    <div id="prompt-p2" class="prompt-box-wrap" style="display:none">
+      <button class="copy-btn" onclick="copyPrompt(this)" aria-label="Copiar prompt">
+        <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 5V3.5A1.5 1.5 0 008.5 2h-5A1.5 1.5 0 002 3.5v5A1.5 1.5 0 003.5 10H5"/></svg>
+        Copiar
+      </button>
+      <div class="prompt-box"><span class="comment">// INFOGRAFÍA 1 — LA REVOLUCIÓN CUÁNTICA DE SANTANDER</span>
+<span class="comment">// Tema: Computación cuántica + IA → banca segura</span>
+<span class="comment">// Paleta: #0d1b2a (bg), #cc0000 (Santander red), #00d4ff (cyan)</span>
+
+<span class="heading-line">ELEMENTOS IDENTIFICADOS:</span>
+  • TÍTULO:          "La Revolución Cuántica de Santander"
+  • HERO:            Esfera central <span class="comment">(cerebro izq. + chip der.)</span>
+  • BLOQUE IZQ:      Inteligencia Predictiva <span class="comment">(3 íconos + textos)</span>
+  • BLOQUE DER:      Procesamiento Cuántico <span class="comment">(qubits + engranajes)</span>
+  • BLOQUE INFERIOR: Ahorros Seguros <span class="comment">(caja fuerte + monedas)</span>
+
+<span class="heading-line">SECUENCIA DE ANIMACIÓN:</span>
+
+<span class="keyword">00:00–00:01</span> <span class="value">| AMBIENTE</span>
+  → Fondo oscuro fade-in <span class="comment">(500ms)</span>
+  → Partículas de circuito emergen desde centro <span class="comment">(draw-path, 800ms, ease-out-expo)</span>
+  → Líneas de energía roja pulsan del centro hacia los bordes
+
+<span class="keyword">00:01–00:03</span> <span class="value">| TÍTULO</span>
+  → Texto scramble/glitch: chars aleatorios → texto real <span class="comment">(30ms de delay por letra)</span>
+  → Subrayado rojo crece desde izquierda <span class="comment">(scale-x: 0→1, 400ms)</span>
+
+<span class="keyword">00:03–00:06</span> <span class="value">| HERO CENTRAL</span>
+  → Esfera scale-up desde 0 <span class="comment">(spring: stiffness=200, damping=20)</span>
+  → Cerebro izq: draw-stroke de neuronas <span class="comment">(stroke-dashoffset, 1200ms)</span>
+  → Chip der: aparece con scan-line vertical <span class="comment">(1000ms)</span>
+  → Anillo exterior: rota lentamente idle <span class="comment">(360°, 8s, linear, ∞)</span>
+
+<span class="keyword">00:06–00:10</span> <span class="value">| BLOQUES LATERALES</span> <span class="comment">(stagger 400ms)</span>
+  → "Inteligencia Predictiva": slide-from-left + fade <span class="comment">(600ms, ease-out-cubic)</span>
+     - Íconos bola de cristal: scale-up con bounce <span class="comment">(spring)</span>
+     - Gráficas de barras: grow-from-baseline <span class="comment">(800ms, stagger 100ms/barra)</span>
+  → "Procesamiento Cuántico": slide-from-right + fade <span class="comment">(600ms)</span>
+     - Qubits: appear con glow-pulse <span class="comment">(opacity 0→1, 300ms/nodo)</span>
+     - Engranajes: rotate-in <span class="comment">(180°→0°, 500ms, ease-out-back)</span>
+
+<span class="keyword">00:10–00:14</span> <span class="value">| BLOQUE INFERIOR</span>
+  → "Ahorros Seguros" slide-from-bottom <span class="comment">(400ms)</span>
+  → Caja fuerte: scale-up + ícono $ spin-in <span class="comment">(360°, 300ms)</span>
+  → Monedas: stack animation <span class="comment">(caen una por una, 150ms delay)</span>
+
+<span class="keyword">00:14–00:16</span> <span class="value">| IDLE LOOPS</span>
+  → Partículas flotan <span class="comment">(y: ±5px, 3s, ease-in-out, ∞)</span>
+  → Qubits pulsan <span class="comment">(opacity 0.7→1, 2s, ease-in-out, ∞)</span>
+  → Anillo de esfera sigue rotando
+
+<span class="heading-line">CÓDIGO GSAP REQUERIDO:</span>
+  → gsap.timeline() con labels: "ambient", "title", "hero", "blocks", "bottom", "idle"
+  → Función: animateBarsFromBaseline(selector, staggerMs)
+  → Función: scrambleText(element, finalText, letterDelayMs)
+  → Variable global: const ease = "expo.out"</div>
+    </div>
+
+    <!-- PROMPT 3: BANCO INVISIBLE -->
+    <div id="prompt-p3" class="prompt-box-wrap" style="display:none">
+      <button class="copy-btn" onclick="copyPrompt(this)" aria-label="Copiar prompt">
+        <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 5V3.5A1.5 1.5 0 008.5 2h-5A1.5 1.5 0 002 3.5v5A1.5 1.5 0 003.5 10H5"/></svg>
+        Copiar
+      </button>
+      <div class="prompt-box"><span class="comment">// INFOGRAFÍA 2 — EL BANCO INVISIBLE</span>
+<span class="comment">// Tema: IA + blockchain descentralizado para banca del futuro</span>
+<span class="comment">// Paleta: #ffffff (bg), #cc0000 (Santander), #1a1a1a (texto)</span>
+<span class="comment">// Layout: 4 cuadrantes simétricos (grid 2×2)</span>
+
+<span class="heading-line">FASE 1 — CONTEXTO</span> <span class="value">(0–1.5s)</span>
+  → Fondo blanco permanece; grilla de circuitos muy sutil <span class="comment">(opacity 0→0.08, 1s)</span>
+  → Título "El Banco Invisible": reveal-mask horizontal
+    <span class="comment">clip-path: inset(0 100% 0 0) → inset(0 0 0 0), 800ms</span>
+  → Subtítulo fade-in <span class="comment">(delay 200ms)</span>
+
+<span class="heading-line">FASE 2 — CUADRANTE 1: IA Crediticia</span> <span class="value">(1.5–4s)</span>
+  → Tarjeta slide-from-top-left <span class="comment">(translate: -40px -20px → 0, 500ms, ease-out-expo)</span>
+  → Red neuronal: nodos en secuencia radial <span class="comment">(stagger 80ms desde centro)</span>
+  → Conexiones: draw-stroke <span class="comment">(stroke-dashoffset, 600ms)</span>
+  → Bullets: slide-in desde izquierda <span class="comment">(stagger 120ms)</span>
+  → Gráfica "Aprobación Inteligente": barras crecen + counter-up sincronizado
+
+<span class="heading-line">FASE 3 — CUADRANTE 2: Préstamos</span> <span class="value">(2.5–5s)</span>
+  → Tarjeta slide-from-top-right <span class="comment">(mismo mecanismo, espejo)</span>
+  → Contrato: draw-stroke del checkmark de firma
+  → "Smart contract": glow-pulse en texto al aparecer
+  → Gráficas de eficiencia: líneas se dibujan + barras crecen
+
+<span class="heading-line">FASE 4 — CUADRANTE 3: Identidad Descentralizada</span> <span class="value">(3.5–6s)</span>
+  → Escudo: scale-up <span class="comment">(spring: stiffness=150, damping=18)</span>
+  → Huella digital: scan-line que revela el ícono <span class="comment">(800ms)</span>
+  → Candado: bounce-in desde arriba
+
+<span class="heading-line">FASE 5 — CUADRANTE 4: Ecosistema DeFi</span> <span class="value">(4.5–7s)</span>
+  → Nodos DeFi: aparecen en orden orbital <span class="comment">(+150ms por nodo)</span>
+  → Flechas bidireccionales: draw-stroke desde ambos extremos simultáneos
+  → Badge "Finanzas Descentralizadas": scale-up final
+
+<span class="heading-line">FASE 6 — BRAND CLOSE</span> <span class="value">(7–8s)</span>
+  → Logo Santander Digital: slide-from-right
+  → Pulse suave ×2 <span class="comment">(scale: 1→1.04→1, 600ms)</span>
+  → Todos los elementos: micro-float idle <span class="comment">(-2px, 4s, ease-in-out, ∞)</span>
+
+<span class="heading-line">PARÁMETROS TÉCNICOS:</span>
+  • Stagger asimétrico: cuadrantes 1+2 entran 500ms antes que 3+4
+  • Easing dominante: ease-out-expo (entradas), spring (heroes)
+  • Sin animaciones de salida — el estado final ES el diseño estático
+  • Counters sincronizados con su barra (no independientes)</div>
+    </div>
+
+    <!-- PROMPT 4: CRIPTOGRAFÍA -->
+    <div id="prompt-p4" class="prompt-box-wrap" style="display:none">
+      <button class="copy-btn" onclick="copyPrompt(this)" aria-label="Copiar prompt">
+        <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 5V3.5A1.5 1.5 0 008.5 2h-5A1.5 1.5 0 002 3.5v5A1.5 1.5 0 003.5 10H5"/></svg>
+        Copiar
+      </button>
+      <div class="prompt-box"><span class="comment">// INFOGRAFÍA 3 — CRIPTOGRAFÍA POST-CUÁNTICA</span>
+<span class="comment">// Tema: Protección post-cuántica de blockchain con QRL + Ethereum</span>
+<span class="comment">// Paleta: #f0f4f8 (bg), #00c2e0 (cyan), #0a2540 (navy)</span>
+
+<span class="heading-line">ELEMENTOS CLAVE:</span>
+  • Candado + llave cuántica <span class="comment">(hero superior)</span>
+  • Diagrama flujo: QRL → Ethereum → nodos <span class="comment">(inferior izq.)</span>
+  • Blockchain QRL visual <span class="comment">(superior der.)</span>
+  • Propuesta Santander + escudo/wallet <span class="comment">(inferior der.)</span>
+
+<span class="keyword">00:00–00:02</span> <span class="value">| TÍTULO</span>
+  → Palabras: scale-up secuencial <span class="comment">(stagger 100ms, ease-out-back)</span>
+  → "Post-Cuántica" en cyan: glow-pulse extra al aparecer
+
+<span class="keyword">00:02–00:05</span> <span class="value">| HERO — CANDADO + LLAVE</span>
+  → Candado: draw-stroke del borde exterior <span class="comment">(stroke-dashoffset, 1000ms)</span>
+  → Interior: fade-in en partes <span class="comment">(mecanismo → agujero → grillete)</span>
+  → Llave cuántica: slide-from-right + rotate <span class="comment">(-15°→0°, 800ms, ease-out-expo)</span>
+  → Partículas al "romper": dispersión 2D <span class="comment">(100 partículas, physics)</span>
+  → Etiquetas: typewriter effect <span class="comment">(1 char cada 40ms)</span>
+
+<span class="keyword">00:05–00:08</span> <span class="value">| DIAGRAMA DE FLUJO DE RED</span>
+  → Íconos QRL y Ethereum: fade-in <span class="comment">(stagger 300ms)</span>
+  → Flecha QRL→Ethereum: draw-stroke izq. a der. <span class="comment">(400ms)</span>
+  → Nodos blockchain: scale-up secuencial <span class="comment">(stagger 150ms)</span>
+  → Badge "Flujo Protegido": slide-from-top <span class="comment">(200ms)</span>
+  → Check icons: pop-in con spring <span class="comment">(stagger 100ms)</span>
+
+<span class="keyword">00:08–00:12</span> <span class="value">| BLOCKCHAIN QRL (superior der.)</span>
+  → Bloques: snap-in izq. a der. <span class="comment">(cada bloque 200ms)</span>
+  → Conexiones: draw-stroke inmediato tras cada bloque
+  → Logo QRL: pulse al aparecer
+  → Candado seguridad: rotate-in <span class="comment">(45°→0°, 300ms)</span>
+
+<span class="keyword">00:12–00:15</span> <span class="value">| PROPUESTA SANTANDER</span>
+  → Título: reveal-mask
+  → Escudo + wallet: scale-up con bounce <span class="comment">(spring: stiffness=180, damping=15)</span>
+  → 3 bullets: slide-from-right <span class="comment">(stagger 150ms)</span>
+  → Glow cyan pulsa en escudo idle <span class="comment">(opacity 0→0.4→0, 2s, ∞)</span>
+
+<span class="heading-line">CÓDIGO GSAP REQUERIDO:</span>
+  → Timeline con labels: "title" | "hero" | "flow" | "chain" | "brand"
+  → Función: animateChainBlocks(selector) — anima bloques en cadena
+  → Función: particleDisperse(origin, count, spread) — física 2D
+  → Idle loop final: escudo glow + blockchain float</div>
+    </div>
+
+    <!-- PROMPT 5: PARADOJA -->
+    <div id="prompt-p5" class="prompt-box-wrap" style="display:none">
+      <button class="copy-btn" onclick="copyPrompt(this)" aria-label="Copiar prompt">
+        <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 5V3.5A1.5 1.5 0 008.5 2h-5A1.5 1.5 0 002 3.5v5A1.5 1.5 0 003.5 10H5"/></svg>
+        Copiar
+      </button>
+      <div class="prompt-box"><span class="comment">// INFOGRAFÍA 4 — LA PARADOJA CUÁNTICA: DESTINO DUAL</span>
+<span class="comment">// Tema: Dualidad amenaza cuántica vs defensa post-cuántica</span>
+<span class="comment">// Layout: SPLIT SCREEN — izq. oscura (amenaza) / der. verde (escudo)</span>
+<span class="comment">// Paleta IZQ: #0d1527 + #e63946 (rojo) + blanco</span>
+<span class="comment">// Paleta DER: #1b4332 + #52b788 (verde) + blanco</span>
+
+<span class="comment">// CONCEPTO: La animación construye SIMULTÁNEAMENTE ambas mitades</span>
+<span class="comment">// con timing ESPEJADO que enfatiza el contraste narrativo.</span>
+
+<span class="keyword">00:00–00:01.5</span> <span class="value">| SPLIT SCREEN REVEAL</span>
+  → Fondo IZQ (oscuro) + DER (verde): fade-in simultáneo
+  → Línea divisoria central: draw-stroke de arriba hacia abajo <span class="comment">(1s, linear)</span>
+  → Título central: scale-up sobre la línea <span class="comment">(600ms, ease-out-back)</span>
+
+<span class="keyword">00:01.5–00:04</span> <span class="value">| SUBTÍTULOS ESPEJO</span>
+  → IZQ "La Amenaza": slide-from-left <span class="comment">(400ms)</span> — color rojo
+  → DER "El Escudo":  slide-from-right <span class="comment">(400ms)</span> — color verde claro
+  → Ambos SIMULTÁNEOS — timing espejo perfecto
+
+<span class="keyword">00:04–00:08</span> <span class="value">| ELEMENTO HERO DUAL</span>
+  → IZQ: Cadena íntegra → cadena rota (destrucción animada)
+     - Eslabones: draw-stroke secuencial <span class="comment">(stagger 200ms)</span>
+     - Explosión: particle-burst en eslabón central <span class="comment">(150 partículas rojas, 600ms)</span>
+     - "Fragmentos de Datos": etiqueta cae <span class="comment">(drop-in 300ms)</span>
+  → DER: Cadena verde + escudo protector (simultáneo con IZQ)
+     - Cadena: draw-stroke verde sincronizado
+     - Escudo: scale-up con bounce, borde luminoso
+     - Rayos rojos: draw-stroke → deflexión al impactar escudo
+
+<span class="keyword">00:08–00:11</span> <span class="value">| PROCESADOR CUÁNTICO (centro IZQ)</span>
+  → Chip: scale-up + glow pulsante rojo/azul
+  → Rayos: draw-stroke desde chip hacia cadena
+  → Cristales de encriptación: morph <span class="comment">(hexágono → partículas)</span>
+  → "Haces Rompientes": typewriter effect
+
+<span class="keyword">00:11–00:14</span> <span class="value">| ÍCONOS DE RESULTADO ESPEJO</span>
+  → IZQ: Llave + candado ROTOS: piezas slide-apart <span class="comment">(300ms)</span>
+  → DER: Llave + candado INTACTOS: zoom-in + checkmark <span class="comment">(500ms, spring)</span>
+  → Etiquetas IZQ: fade-in en rojo | Etiquetas DER: fade-in en verde
+  → Todos SIMULTÁNEOS
+
+<span class="keyword">00:14–00:16</span> <span class="value">| IDLE STATE</span>
+  → IZQ: partículas de destrucción flotan <span class="comment">(physics idle)</span>
+  → DER: escudo pulsa con glow suave <span class="comment">(opacity 0.4→0.8→0.4, 2.5s, ∞)</span>
+  → Línea central: scan-line de arriba a abajo <span class="comment">(3s, linear, ∞)</span>
+
+<span class="heading-line">CÓDIGO GSAP — INSTRUCCIÓN ESPECIAL:</span>
+  → Usar tl.add() con label "dualMoment" para disparar
+    destrucción (IZQ) y deflexión (DER) en PARALELO exacto.
+  → Función: chainDestroy(svgSelector) — rompe eslabones con physics
+  → Función: shieldDeflect(raySelector, shieldSelector) — curva rayos
+  → Timeline labels: "split" | "subtitles" | "dualMoment" | "result" | "idle"</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- PANEL: ANIMACIONES                              -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="panel-animations" class="panel">
+    <p class="section-label">Animaciones por tipo de elemento</p>
+    <div class="grid3">
+      <div class="anim-card"><div class="anim-name">Título principal</div><div class="anim-desc">Scramble de caracteres aleatorios → texto final a 30ms/letra. Ideal para temas cuánticos y tech futurista.</div><span class="anim-tag">glitch-text</span></div>
+      <div class="anim-card"><div class="anim-name">Subtítulos</div><div class="anim-desc">Reveal-mask horizontal. clip-path: inset(0 100% 0 0 → 0 0 0 0) en 700ms ease-out-expo.</div><span class="anim-tag">reveal-mask</span></div>
+      <div class="anim-card"><div class="anim-name">Íconos SVG</div><div class="anim-desc">Draw-stroke: stroke-dashoffset desde longitud total → 0. Para candados, cerebros, cadenas de bloques.</div><span class="anim-tag">draw-stroke</span></div>
+      <div class="anim-card"><div class="anim-name">Chips / circuitos</div><div class="anim-desc">Scan-line vertical: gradiente que barre de arriba abajo revelando el chip en 800ms precisos.</div><span class="anim-tag">scan-reveal</span></div>
+      <div class="anim-card"><div class="anim-name">Barras de gráfica</div><div class="anim-desc">scaleY: 0→1 desde transform-origin: bottom. Counter-up sincronizado en label adyacente.</div><span class="anim-tag">grow-bar</span></div>
+      <div class="anim-card"><div class="anim-name">Líneas de gráfica</div><div class="anim-desc">stroke-dashoffset a lo largo del path SVG. Velocidad variable según pendiente de la curva.</div><span class="anim-tag">draw-line</span></div>
+      <div class="anim-card"><div class="anim-name">Nodos de red neuronal</div><div class="anim-desc">Aparición orbital: cada nodo scale-up con stagger 80ms en orden radial desde el centro.</div><span class="anim-tag">radial-stagger</span></div>
+      <div class="anim-card"><div class="anim-name">Bloques blockchain</div><div class="anim-desc">Snap-in secuencial: translateX(20px)→0 + opacity 0→1, stagger 200ms por bloque.</div><span class="anim-tag">snap-sequence</span></div>
+      <div class="anim-card"><div class="anim-name">Partículas / fragmentos</div><div class="anim-desc">Physics 2D: ángulo aleatorio + velocidad inicial + gravedad. Para explosiones de eslabones.</div><span class="anim-tag">particle-burst</span></div>
+      <div class="anim-card"><div class="anim-name">Escudos / Protección</div><div class="anim-desc">scale-up con spring(stiffness 180, damping 15) + glow-pulse idle en loop cada 2.5s.</div><span class="anim-tag">spring-glow</span></div>
+      <div class="anim-card"><div class="anim-name">Bullets / listas</div><div class="anim-desc">slide-from-left con stagger 120ms. opacity 0 + translateX(-16px) → estado final limpio.</div><span class="anim-tag">list-stagger</span></div>
+      <div class="anim-card"><div class="anim-name">Logo / marca</div><div class="anim-desc">Siempre al final: slide-from-right + 2 pulses de escala (1→1.04→1, 600ms cada uno).</div><span class="anim-tag">brand-close</span></div>
+    </div>
+
+    <p class="section-label">Easings recomendados</p>
+    <div class="easing-grid">
+      <div class="card">
+        <div class="card-title"><span class="dot dot-cyan"></span>Entradas principales</div>
+        <ul>
+          <li>ease-out-expo — títulos y bloques grandes</li>
+          <li>spring(200, 20) — elementos hero circulares</li>
+          <li>ease-out-back — íconos con overshoot suave</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot dot-green"></span>Loops y estados idle</div>
+        <ul>
+          <li>ease-in-out — flotar / pulsar (sinusoidal)</li>
+          <li>linear — rotaciones continuas de anillos</li>
+          <li>ease-in-out-cubic — glow on/off suave</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- PANEL: TIMELINE                                 -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="panel-timeline" class="panel">
+    <p class="section-label">Timeline global — 15 a 20 segundos</p>
+    <div class="card" style="margin-bottom:1.25rem;">
+      <table class="timing-table">
+        <tr><td>0 — 1s</td><td>Ambiente</td><td>Fondo, partículas de circuito, energía base del tema cuántico</td></tr>
+        <tr><td>1 — 3s</td><td>Título</td><td>Scramble/glitch del título principal → reveal limpio con subrayado</td></tr>
+        <tr><td>3 — 6s</td><td>Hero central</td><td>Elemento visual principal (esfera, candado, split-screen, red neuronal)</td></tr>
+        <tr><td>6 — 10s</td><td>Secciones</td><td>Bloques secundarios con stagger 300–400ms entre cada uno</td></tr>
+        <tr><td>10 — 13s</td><td>Datos</td><td>Gráficas, counters, diagramas de flujo, nodos de red</td></tr>
+        <tr><td>13 — 15s</td><td>Cierre</td><td>Íconos de resultado, etiquetas finales, logo/marca</td></tr>
+        <tr><td>15s+</td><td>Idle loop</td><td>Todos los elementos en micro-animación (flotar, pulsar, rotar lento)</td></tr>
+      </table>
+    </div>
+
+    <p class="section-label">Reglas de stagger por densidad de elementos</p>
+    <div class="stagger-grid">
+      <div class="stagger-card">
+        <div class="card-title"><span class="dot dot-amber"></span>1 — 3 elementos</div>
+        <ul>
+          <li>Delay manual por elemento</li>
+          <li>Easing diferente para cada uno</li>
+          <li>Duración 600 — 1000ms</li>
+        </ul>
+      </div>
+      <div class="stagger-card">
+        <div class="card-title"><span class="dot dot-cyan"></span>4 — 8 elementos</div>
+        <ul>
+          <li>Stagger automático: 100 — 150ms</li>
+          <li>Mismo easing en el grupo</li>
+          <li>Duración base 400 — 600ms</li>
+        </ul>
+      </div>
+      <div class="stagger-card">
+        <div class="card-title"><span class="dot dot-green"></span>8+ elementos</div>
+        <ul>
+          <li>Stagger: 60 — 80ms</li>
+          <li>ease-out-expo uniforme</li>
+          <li>Duración base 250 — 350ms</li>
+        </ul>
+      </div>
+      <div class="stagger-card">
+        <div class="card-title"><span class="dot dot-red"></span>30+ partículas</div>
+        <ul>
+          <li>Stagger aleatorio ±30ms de jitter</li>
+          <li>Physics 2D con gravedad</li>
+          <li>Duración: distancia / velocidad</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- PANEL: POR HERRAMIENTA                          -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="panel-tools" class="panel">
+    <p class="section-label">Fragmentos adicionales por software</p>
+    <div class="grid2">
+
+      <div class="tool-card">
+        <div class="tool-card-header">
+          <div class="tool-icon js">🟨</div>
+          <div><div class="tool-title">GSAP / GreenSock</div><div class="tool-subtitle">TweenMax · ScrollTrigger · DrawSVG</div></div>
+        </div>
+        <div class="tool-snippet">// Añadir al final del prompt maestro:
+
+Genera código usando gsap.timeline() con
+labels por fase. Usa gsap.utils.toArray()
+para stagger en grupos. Incluye
+ScrollTrigger si el diseño es para web.
+Usa DrawSVGPlugin para draw-stroke.</div>
+      </div>
+
+      <div class="tool-card">
+        <div class="tool-card-header">
+          <div class="tool-icon ae">🎬</div>
+          <div><div class="tool-title">After Effects</div><div class="tool-subtitle">Motion Graphics · Shape Layers</div></div>
+        </div>
+        <div class="tool-snippet">// Añadir al final del prompt maestro:
+
+Traduce a keyframes de After Effects:
+especifica In/Out point, easing como
+Bezier (x1,y1,x2,y2) y usa expresiones
+wiggle() para idle. Shape layers para
+draw-stroke via Trim Paths.</div>
+      </div>
+
+      <div class="tool-card">
+        <div class="tool-card-header">
+          <div class="tool-icon rive">⚡</div>
+          <div><div class="tool-title">Rive / Lottie</div><div class="tool-subtitle">State Machines · JSON Export</div></div>
+        </div>
+        <div class="tool-snippet">// Añadir al final del prompt maestro:
+
+Exporta como Lottie JSON. Define state
+machines en Rive para idle loops.
+Nombra cada capa con prefijo de nivel:
+L1_titulo, L2_hero, L3_bloque_A.
+Usa Boolean inputs para triggers.</div>
+      </div>
+
+      <div class="tool-card">
+        <div class="tool-card-header">
+          <div class="tool-icon css">🌐</div>
+          <div><div class="tool-title">CSS Puro / Web</div><div class="tool-subtitle">@keyframes · Custom Properties</div></div>
+        </div>
+        <div class="tool-snippet">// Añadir al final del prompt maestro:
+
+Usa @keyframes con animation-delay para
+stagger. Implementa prefers-reduced-
+motion. Usa custom properties CSS para
+controlar duración globalmente.
+Intersection Observer para scroll-trigger.</div>
+      </div>
+
+      <div class="tool-card">
+        <div class="tool-card-header">
+          <div class="tool-icon py">🐍</div>
+          <div><div class="tool-title">Manim (Python)</div><div class="tool-subtitle">Mathematical Animation Engine</div></div>
+        </div>
+        <div class="tool-snippet">// Añadir al final del prompt maestro:
+
+Traduce a Manim CE: usa AnimationGroup
+y LaggedStart para stagger. Usa
+DrawBorderThenFill para íconos SVG.
+SpinInFromNothing para circulares.
+VGroup para agrupar elementos.</div>
+      </div>
+
+      <div class="tool-card">
+        <div class="tool-card-header">
+          <div class="tool-icon ai">✨</div>
+          <div><div class="tool-title">IA Generativa</div><div class="tool-subtitle">Sora · Runway · Kling AI</div></div>
+        </div>
+        <div class="tool-snippet">// Añadir al final del prompt maestro:
+
+Describe cada fase como un shot:
+"Camera holds static. Elements build
+from center outward. Cyan circuit
+particles emerge. Corporate motion
+graphics style, dark background, 60fps,
+no camera movement."</div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">
+    <span>⚡ MotionPrompt</span>
+    <span style="color:var(--border2)">|</span>
+    <span>Infographic Animation Generator v1.0</span>
+  </div>
+  <div class="footer-right">
+    Made for
+    <a href="https://github.com" target="_blank" rel="noopener">GitHub Pages</a>
+    <span class="divider"> · </span>
+    <a href="https://gsap.com" target="_blank" rel="noopener">GSAP Docs</a>
+    <span class="divider"> · </span>
+    <a href="https://lottiefiles.com" target="_blank" rel="noopener">LottieFiles</a>
+  </div>
+</footer>
+
+<script>
+// ─── TABS ────────────────────────────────────────────
+function showTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// ─── PROMPT SWITCHER ─────────────────────────────────
+function switchPrompt() {
+  const val = document.getElementById('promptSelect').value;
+  document.querySelectorAll('[id^="prompt-p"]').forEach(el => el.style.display = 'none');
+  document.getElementById('prompt-' + val).style.display = 'block';
+}
+
+// ─── COPY PROMPT ─────────────────────────────────────
+function copyPrompt(btn) {
+  const box = btn.parentElement.querySelector('.prompt-box');
+  const text = box.innerText || box.textContent;
+  navigator.clipboard.writeText(text.trim()).then(() => {
+    btn.innerHTML = `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 8l4 4 6-7"/></svg> Copiado`;
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.innerHTML = `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 5V3.5A1.5 1.5 0 008.5 2h-5A1.5 1.5 0 002 3.5v5A1.5 1.5 0 003.5 10H5"/></svg> Copiar`;
+      btn.classList.remove('copied');
+    }, 2200);
+  }).catch(() => {
+    const range = document.createRange();
+    range.selectNode(box);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    document.execCommand('copy');
+    window.getSelection().removeAllRanges();
+    btn.textContent = 'Copiado';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2200);
+  });
+}
+
+// ─── KEYBOARD NAV ────────────────────────────────────
+document.addEventListener('keydown', e => {
+  const tabs = ['analysis','master','animations','timeline','tools'];
+  const active = document.querySelector('.panel.active');
+  const idx = tabs.findIndex(t => document.getElementById('panel-'+t) === active);
+  if (e.key === 'ArrowRight' && idx < tabs.length - 1) {
+    const btns = document.querySelectorAll('.tab-btn');
+    showTab(tabs[idx+1], btns[idx+1]);
+  }
+  if (e.key === 'ArrowLeft' && idx > 0) {
+    const btns = document.querySelectorAll('.tab-btn');
+    showTab(tabs[idx-1], btns[idx-1]);
+  }
+});
+</script>
+</body>
+</html>
